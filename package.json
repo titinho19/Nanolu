@@ -1,0 +1,16 @@
+{
+  "name": "nanolu",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Nanolu: aventura arcade kawaii de escalada, cajas misteriosas y descenso. Idea original y diseño: Natalia.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/make-standalone.mjs",
+    "preview": "vite preview",
+    "standalone": "node scripts/make-standalone.mjs"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

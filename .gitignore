@@ -1,0 +1,9 @@
+node_modules
+dist
+.vite
+*.log
+.DS_Store
+
+# clon local anidado del repositorio (no forma parte del proyecto)
+/Nanolu/
+
