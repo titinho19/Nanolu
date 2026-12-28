@@ -42,7 +42,7 @@ export class Game {
     this.confettiEl = document.getElementById('gameConfetti');
 
     this.input = new Input();
-    this.input.bindTouch(this.controlsEl);
+    this.input.bindJoystick(document.getElementById('joystick'), document.getElementById('joyKnob'));
     this.input.onPause = () => {
       if (this.state === 'paused') this._resume();
       else this.togglePause();
@@ -163,7 +163,7 @@ export class Game {
     this._clearDomConfetti();
     this._setControlsMode('climb');
     this._buildClimbHud();
-    this._showHint(this.biome.climb.hint, 6.5);
+    this._showHint(this.biome.climb.hint, 6.5, this.biome.climb.hintTouch);
     this.input.releaseAll();
     this._syncInput();
     this.lastTime = performance.now();
@@ -416,20 +416,12 @@ export class Game {
   // -------------------------------------------------------------------------
   _setControlsMode(mode) {
     this.controlsEl.dataset.mode = mode;
+    this.input.setMode(mode);
   }
 
-  _showHint(text, seconds = 6) {
+  _showHint(text, seconds = 6, touchText = null) {
     if (this.hintTimer) clearTimeout(this.hintTimer);
-    let msg = text;
-    if (this.coarsePointer) {
-      // En pantallas táctiles no hablamos de teclas: nombramos los botones visibles.
-      msg = msg
-        .replace('← → o los botones', 'los botones de flechas')
-        .replace('con ← →', 'con las flechas')
-        .replace('← →', 'las flechas')
-        .replace('ESPACIO', 'el botón Saltar')
-        .replace('↓', 'el botón Deslizar');
-    }
+    const msg = this.coarsePointer && touchText ? touchText : text;
     this.hintEl.innerHTML = `<span class="hint-ico">${icon('sparkles')}</span><span>${escapeHtml(msg)}</span>`;
     this.hintEl.classList.add('is-visible');
     this.hintTimer = setTimeout(() => {
@@ -708,7 +700,7 @@ export class Game {
     this.summit = null;
     this._setControlsMode('descent');
     this._buildDescentHud();
-    this._showHint(this.biome.descent.hint, 7.5);
+    this._showHint(this.biome.descent.hint, 7.5, this.biome.descent.hintTouch);
     this.input.releaseAll();
     this._syncInput();
     this.lastTime = performance.now();

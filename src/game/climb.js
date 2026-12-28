@@ -298,7 +298,7 @@ export class ClimbPhase {
     pl.invuln = Math.max(0, pl.invuln - dt);
     pl.squash = approach(pl.squash, 0, dt * 6.5);
 
-    const dir = (input.isDown('right') ? 1 : 0) - (input.isDown('left') ? 1 : 0);
+    const dir = input.getAxis();
     if (input.wasPressed('jump')) this.jumpBuffer = P.jumpBuffer;
     else this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
 

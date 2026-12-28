@@ -26,7 +26,7 @@
 - **Persistencia:** todo se guarda en `localStorage` (`nanolu_save_v1`).
 - **Gráficos:** 100 % procedurales. Canvas 2D para el juego y SVG generados por código para avatares, personajes, objetos, escenas de biomas e iconos. **Cero URLs externas de imágenes.**
 - **Audio:** efectos sintetizados con Web Audio API (salto, monedas, combo, pirueta, choque, turbo, caja misteriosa, fanfarria, récord…) y botón de silenciar persistente.
-- **Responsive:** teclado y botones táctiles/ratón; layout adaptado a móvil, tablet y escritorio, con `safe-area` para iOS.
+- **Responsive:** teclado en escritorio y **joystick virtual** táctil/ratón; layout adaptado a móvil, tablet y escritorio, con `safe-area` para iOS y el joystick elevado por encima de la barra del sistema.
 - **Game feel:** partículas, confeti, sacudida de pantalla, textos flotantes, aros de energía, estelas y transiciones suaves.
 
 ---
@@ -62,13 +62,22 @@ Ambos son el juego completo en **un único archivo HTML** (CSS y JS incrustados,
 
 ## 🎮 Controles
 
-| Acción | Teclado | Táctil / ratón |
+| Acción | Teclado | Joystick virtual (táctil / ratón) |
 | --- | --- | --- |
-| Moverse / cambiar de carril | `←` `→` o `A` `D` | Botones **Izq.** / **Der.** |
-| Saltar | `Espacio`, `↑` o `W` | Botón **Saltar** |
-| Deslizarse (y caída rápida en el aire) | `↓` o `S` | Botón **Deslizar** |
+| Moverse / cambiar de carril | `←` `→` o `A` `D` | Inclina el joystick a izquierda o derecha |
+| Saltar | `Espacio`, `↑` o `W` | Empuja el joystick hacia arriba (`↑`) |
+| Deslizarse / caída rápida en el aire | `↓` o `S` | Empuja el joystick hacia abajo (`↓`) |
 | Pausa / reanudar | `Esc` o `P` | Botón de pausa del HUD |
 | Abrir caja misteriosa | Clic / toque / `Tab` + `Enter` | Toque |
+
+### 🕹️ Joystick virtual (un solo pulgar)
+
+El control principal en móvil y tablet es **un único joystick** situado abajo a la izquierda, elevado respecto al borde inferior para no tocar la barra de gestos ni los botones del sistema:
+
+- **Escalada:** el eje horizontal es analógico (cuanto más inclinas, más rápido te mueves). Empujar hacia arriba —incluso en diagonal arriba-derecha o arriba-izquierda— **salta sin soltar la dirección**. Para volver a saltar hay que acercar el joystick al centro.
+- **Descenso:** gestos direccionales por eje dominante: izquierda/derecha cambian de carril, arriba salta y abajo desliza (o cae rápido en el aire). Cada gesto se rearma al volver cerca del centro.
+- Las etiquetas **Saltar** (arriba) y **Deslizar** (abajo, solo en descenso) indican las direcciones; las flechas `‹ ›` marcan los lados.
+- El teclado sigue funcionando en PC y el joystick también se puede arrastrar con el ratón.
 
 ### Fase 1 · Escalada
 
@@ -160,7 +169,7 @@ App_Nanolu/
    │  └─ screen-helpers.js
    ├─ game/
    │  ├─ game.js               # Orquestador: bucle, HUD, cima, pausa, resultados
-   │  ├─ input.js              # Teclado + botones táctiles multitáctiles
+   │  ├─ input.js              # Teclado + joystick virtual (gestos y eje analógico)
    │  ├─ particles.js          # Partículas, confeti, ondas y textos flotantes
    │  ├─ climb.js              # Fase 1 · Escalada
    │  └─ descent.js            # Fase 3 · Descenso
@@ -186,22 +195,21 @@ La carga fusiona de forma segura cualquier guardado antiguo o incompleto con los
 
 ---
 
-## ☁️ Despliegue en Vercel desde GitHub
+## 🌐 Despliegue automático en GitHub Pages
 
-1. Crea un repositorio en GitHub y sube el proyecto:
+El repositorio incluye el workflow `.github/workflows/deploy-pages.yml`: cada `git push` a `main` instala dependencias, ejecuta `npm run build`, sube `dist/` como artefacto de Pages y publica el juego en:
 
-   ```bash
-   git init
-   git add .
-   git commit -m "Nanolu: juego arcade kawaii"
-   git branch -M main
-   git remote add origin https://github.com/TU-USUARIO/nanolu.git
-   git push -u origin main
-   ```
+**https://titinho19.github.io/Nanolu/**
 
-2. Entra en [vercel.com](https://vercel.com) → **Add New → Project** → importa el repositorio.
-3. Vercel detecta Vite automáticamente (o usa `vercel.json`): build `npm run build`, salida `dist`.
-4. Pulsa **Deploy**. Cada `git push` a `main` volverá a desplegar automáticamente.
+El workflow también activa Pages automáticamente la primera vez (`actions/configure-pages` con `enablement: true`). Si el repositorio es privado, basta con permitir GitHub Pages desde **Settings → Pages → Source: GitHub Actions**.
+
+---
+
+## ☁️ Despliegue alternativo en Vercel desde GitHub
+
+1. Entra en [vercel.com](https://vercel.com) → **Add New → Project** → importa el repositorio `titinho19/Nanolu`.
+2. Vercel detecta Vite automáticamente (o usa `vercel.json`): build `npm run build`, salida `dist`.
+3. Pulsa **Deploy**. Cada `git push` a `main` volverá a desplegar automáticamente.
 
 No hay variables de entorno, backend ni recursos externos: es una SPA estática.
 
@@ -212,7 +220,7 @@ No hay variables de entorno, backend ni recursos externos: es una SPA estática.
 - **Sin dependencias de ejecución**: solo `vite` como dependencia de desarrollo.
 - **Sin imágenes externas**: todos los personajes, objetos, biomas e iconos son SVG/Canvas procedurales; el *sprite* del jugador se rasteriza localmente desde el SVG del avatar para dibujarlo en Canvas.
 - **Accesibilidad**: foco visible, `aria-label` en botones e iconos, `aria-live` en avisos, navegación por teclado en menús y modales, respeto a `prefers-reduced-motion` en animaciones decorativas.
-- **Modo táctil**: los textos de ayuda cambian para nombrar los botones («Saltar», «Deslizar», «flechas») cuando se detecta un puntero grueso.
+- **Modo táctil**: los textos de ayuda cambian para explicar el joystick cuando se detecta un puntero grueso; el joystick se eleva y se adapta al `safe-area` del dispositivo. En pantallas verticales el descenso sube el punto de juego para que el joystick nunca tape al personaje.
 - **Pausa automática** al ocultar la pestaña.
 - El bloque de depuración (`window.__nanolu`) solo existe en desarrollo (`import.meta.env.DEV`); no se incluye en la build de producción.
 

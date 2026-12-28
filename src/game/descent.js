@@ -117,8 +117,11 @@ export class DescentPhase {
     const { W, H } = this;
     this.laneSpacing = Math.min(W * 0.225, 186);
     this.roadHalfPx = this.laneSpacing * RH;
-    this.horizonY = H * 0.315;
-    this.groundNearY = H * 0.86;
+    // En pantallas verticales (móvil/tablet en retrato) subimos un poco el
+    // punto de juego para que el joystick nunca tape al personaje ni a las monedas.
+    const tall = H / W > 1.15;
+    this.horizonY = H * (tall ? 0.295 : 0.315);
+    this.groundNearY = H * (tall ? 0.74 : 0.86);
     this.playerSize = Math.min(this.laneSpacing * 1.16, Math.min(H * 0.19, 112));
     this.unit = this.playerSize / 100;
   }
