@@ -1239,6 +1239,7 @@ export class DescentPhase {
       this._drawEntity(ctx, e, rel);
     }
     this._drawPlayer(ctx);
+    this._drawCue(ctx);
     // Cercanos (delante del jugador)
     for (let i = ents.length - 1; i >= 0; i--) {
       const e = ents[i];
@@ -1246,6 +1247,32 @@ export class DescentPhase {
       if (rel >= 22 || rel < -100) continue;
       this._drawEntity(ctx, e, rel);
     }
+  }
+
+  /** Aviso «Salta» o «Desliza» para el próximo obstáculo de tu carril. */
+  _drawCue(ctx) {
+    let best = null;
+    for (const e of this.entities) {
+      const rel = e.z - this.distance;
+      if (e.hit || e.lane !== this.lane || rel < 40 || rel > this.speed * 0.9) continue;
+      if (e.type !== 'low' && e.type !== 'jelly' && e.type !== 'overhead') continue;
+      if (!best || rel < best.rel) best = { e, rel };
+    }
+    if (!best) return;
+    const label = best.e.type === 'overhead' ? '↓ Desliza' : '↑ Salta';
+    const x = this.W / 2;
+    const y = this.H * 0.34;
+    ctx.save();
+    ctx.font = '800 30px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.strokeText(label, x, y);
+    ctx.fillStyle = '#D9437C';
+    ctx.fillText(label, x, y);
+    ctx.restore();
   }
 
   _drawEntity(ctx, e, rel) {

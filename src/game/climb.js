@@ -670,6 +670,7 @@ export class ClimbPhase {
 
     if (this.cfg.wind > 0) this._drawWind(ctx);
     this._drawAmbient(ctx, false);
+    this._drawGuide(ctx);
     this._drawPlayer(ctx);
     this._drawAmbient(ctx, true);
     this.effects.draw(ctx);
@@ -684,6 +685,35 @@ export class ClimbPhase {
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, this.W, H);
     }
+  }
+
+  /** Flecha y brillo sobre la siguiente plataforma, para saber adónde saltar. */
+  _drawGuide(ctx) {
+    const pl = this.player;
+    if (this.finished || this.failed || pl.hidden || !pl.groundPlatform) return;
+    const next = this.platforms.find((p) => p.id === pl.groundPlatform.id + 1);
+    if (!next) return;
+    const x = next.x + next.w / 2;
+    const y = next.y - this.cameraY;
+    const bob = Math.sin(this.time * 5) * 5;
+    ctx.save();
+    const glow = ctx.createRadialGradient(x, y, 4, x, y, next.w * 0.75);
+    glow.addColorStop(0, 'rgba(255,255,255,.65)');
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - next.w, y - next.w, next.w * 2, next.w * 2);
+    ctx.beginPath();
+    ctx.moveTo(x - 12, y - 58 + bob);
+    ctx.lineTo(x + 12, y - 58 + bob);
+    ctx.lineTo(x, y - 42 + bob);
+    ctx.closePath();
+    ctx.fillStyle = '#FF6FA5';
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 4;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.fill();
+    ctx.restore();
   }
 
   _drawBackdrop(ctx) {

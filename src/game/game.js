@@ -296,6 +296,7 @@ export class Game {
   }
 
   _syncInput() {
+    this.input.menu = this.state === 'paused';
     this.input.setActive(this.state === 'climb' || this.state === 'descent' || this.state === 'paused');
   }
 
@@ -398,10 +399,13 @@ export class Game {
       const mult = tierToMult(p.comboTier);
       if (r.combo) {
         r.combo.classList.toggle('is-hot', p.comboTier > 1);
-        r.combo.classList.remove('pulse');
-        if (p.comboTier > 1) {
-          void r.combo.offsetWidth;
-          r.combo.classList.add('pulse');
+        if (p.comboTier !== r.lastTier) {
+          r.combo.classList.remove('pulse');
+          if (p.comboTier > (r.lastTier || 1)) {
+            void r.combo.offsetWidth;
+            r.combo.classList.add('pulse');
+          }
+          r.lastTier = p.comboTier;
         }
       }
       if (r.comboText) r.comboText.textContent = `x${Number(mult.toFixed(2))}`;
@@ -467,11 +471,10 @@ export class Game {
       span.style.cssText = `--x:${rand(0, 100).toFixed(2)}vw;--delay:${rand(0, 0.45).toFixed(2)}s;--dur:${rand(2.3, 4).toFixed(2)}s;--drift:${rand(-130, 130).toFixed(0)}px;--rot:${rand(360, 1100).toFixed(0)}deg;--size:${size.toFixed(1)}px;--c:${pick(palette)};--rad:${i % 3 === 0 ? '50%' : '3px'};`;
       frag.appendChild(span);
     }
+    const own = Array.from(frag.children);
     this.confettiEl.appendChild(frag);
     setTimeout(() => {
-      this.confettiEl.querySelectorAll('.dom-confetti').forEach((el) => {
-        if (el.style.getPropertyValue('--dur') && !el.dataset.keep) el.remove();
-      });
+      own.forEach((el) => el.remove());
     }, 4600);
   }
 

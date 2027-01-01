@@ -196,7 +196,7 @@ export class Input {
   _onKeyDown(e) {
     const action = KEY_MAP[e.code];
     if (!action) return;
-    if (this.active) e.preventDefault();
+    if (this.active && !this.menu) e.preventDefault();
     if (e.repeat) return;
     if (action === 'pause') {
       if (this.active && this.onPause) this.onPause();
