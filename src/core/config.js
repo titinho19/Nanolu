@@ -272,7 +272,7 @@ export const BIOMES = [
       collectEvery: 3,
       heartEvery: 4,
       hint: 'Muévete con ← → y salta con ESPACIO. ¡Recoge fresas para recargar energía!',
-      hintTouch: 'Mueve el joystick a izquierda o derecha y empújalo hacia arriba para saltar. ¡Recoge fresas para recargar energía!',
+      hintTouch: 'Pulgar izquierdo: muévete con el joystick. Pulgar derecho: botón rosa para saltar. ¡Recoge fresas para recargar energía!',
     },
     descent: {
       distance: 750,
@@ -280,7 +280,7 @@ export const BIOMES = [
       gapEnd: 305,
       weights: { coins: 0.25, low: 0.21, overhead: 0.1, double: 0.05, jelly: 0.11, ramp: 0.18, turbo: 0.1 },
       hint: 'Cambia de carril con ← →, salta con ESPACIO y deslízate con ↓. ¡Las rampas lanzan piruetas!',
-      hintTouch: 'Joystick: ← → cambia de carril, ↑ salta y ↓ te desliza. ¡Las rampas lanzan piruetas!',
+      hintTouch: 'Joystick ← → cambia de carril. Botón rosa: saltar. Botón morado: deslizarte. ¡Las rampas lanzan piruetas!',
     },
     palette: {
       skyTop: '#86CFFF',

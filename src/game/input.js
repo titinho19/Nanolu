@@ -59,6 +59,36 @@ export class Input {
     this.resetStick();
   }
 
+  /**
+   * Botón de acción grande para el pulgar derecho (saltar / deslizarse),
+   * separado del joystick para no tener que empujar en diagonal.
+   */
+  bindActionButton(el, action) {
+    if (!el) return;
+    const down = (e) => {
+      if (!this.active || this.stickMode === 'hidden') return;
+      e.preventDefault();
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        /* ignorar */
+      }
+      el.classList.add('is-active');
+      this.virtual.add(action);
+      this.pressed.add(action);
+    };
+    const up = (e) => {
+      e.preventDefault();
+      el.classList.remove('is-active');
+      this.virtual.delete(action);
+    };
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('lostpointercapture', up);
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
   /** 'climb' | 'descent' | 'hidden'. Al cambiar de modo se recentra el joystick. */
   setMode(mode) {
     const next = mode === 'climb' || mode === 'descent' ? mode : 'hidden';

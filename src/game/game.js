@@ -43,6 +43,8 @@ export class Game {
 
     this.input = new Input();
     this.input.bindJoystick(document.getElementById('joystick'), document.getElementById('joyKnob'));
+    this.input.bindActionButton(document.getElementById('btnJump'), 'jump');
+    this.input.bindActionButton(document.getElementById('btnSlide'), 'slide');
     this.input.onPause = () => {
       if (this.state === 'paused') this._resume();
       else this.togglePause();
