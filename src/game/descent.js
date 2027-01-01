@@ -86,6 +86,9 @@ export class DescentPhase {
 
     this.turboTimer = 0;
     this.stunTimer = 0;
+    // Buffer de acciones: si se pulsa un pelín antes de poder actuar
+    // (aterrizar, salir del aturdimiento), la orden no se pierde.
+    this.buffered = { left: 0, right: 0, jump: 0, slide: 0 };
     this.invulnTimer = 0;
     this.finishGrace = 0;
 
@@ -330,13 +333,29 @@ export class DescentPhase {
       return;
     }
 
-    // Entrada
+    // Entrada (con buffer de 0,24 s para que ninguna orden se pierda)
+    for (const a of ['left', 'right', 'jump', 'slide']) {
+      if (input.wasPressed(a)) this.buffered[a] = 0.24;
+      else this.buffered[a] = Math.max(0, this.buffered[a] - dt);
+    }
     const blocked = this.stunTimer > 0.14;
     if (!blocked) {
-      if (input.wasPressed('left')) this._changeLane(-1);
-      if (input.wasPressed('right')) this._changeLane(1);
-      if (input.wasPressed('jump')) this._onJump();
-      if (input.wasPressed('slide')) this._onSlide();
+      if (this.buffered.left > 0) {
+        this.buffered.left = 0;
+        this._changeLane(-1);
+      }
+      if (this.buffered.right > 0) {
+        this.buffered.right = 0;
+        this._changeLane(1);
+      }
+      if (this.buffered.jump > 0 && (this.onGround || this.trickActive)) {
+        this.buffered.jump = 0;
+        this._onJump();
+      }
+      if (this.buffered.slide > 0) {
+        this.buffered.slide = 0;
+        this._onSlide();
+      }
     }
 
     // Movimiento lateral suave

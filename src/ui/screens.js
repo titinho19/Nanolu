@@ -151,6 +151,10 @@ function homeScreen(ctx) {
               <div><strong>Desciende</strong><p>Esquiva obstáculos, salta rampas, haz piruetas y recoge todas las monedas doradas que puedas.</p></div>
             </div>
           </div>
+          <div class="controls-strip" aria-label="Controles del juego">
+            <span class="control-chip">${icon('move')}<span><strong>En el móvil:</strong> joystick ← → moverte · ↑ saltar · ↓ deslizarte</span></span>
+            <span class="control-chip">${icon('play')}<span><strong>En el ordenador:</strong> flechas ← → · ESPACIO saltar · ↓ deslizarte · ESC pausa</span></span>
+          </div>
         </div>
 
         <div class="quick-stats glass-card">
@@ -731,6 +735,13 @@ function profileScreen(ctx) {
       };
 
       const paint = ({ rebuild = true, resetInput = false } = {}) => {
+        // Al reconstruir las rejillas se pierde el foco: lo restauramos en
+        // el mismo botón para poder seguir con teclado.
+        const active = document.activeElement;
+        const focusKey = active && root.contains(active)
+          ? ['species', 'color', 'accessory', 'expression'].find((k) => active.dataset && active.dataset[k])
+          : null;
+        const focusVal = focusKey ? active.dataset[focusKey] : null;
         if (rebuild) {
           root.querySelector('#speciesOptions').innerHTML = AVATAR_SPECIES.map(
             (sp) => `<button type="button" class="opt-card ${draft.avatar.species === sp.id ? 'is-picked' : ''}" data-species="${sp.id}" aria-pressed="${draft.avatar.species === sp.id}" title="${sp.name}">
@@ -752,6 +763,10 @@ function profileScreen(ctx) {
         if (resetInput) input.value = draft.name;
         preview.innerHTML = avatarSvg(draft.avatar, { className: 'creator-avatar' });
         previewName.textContent = draft.name.trim() || DEFAULT_NAME;
+        if (focusKey) {
+          const again = root.querySelector(`[data-${focusKey}="${focusVal}"]`);
+          if (again) again.focus({ preventScroll: true });
+        }
       };
 
       input.addEventListener('input', () => {

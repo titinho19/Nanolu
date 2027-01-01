@@ -367,6 +367,19 @@ export class ClimbPhase {
     }
     if (Math.abs(pl.vx) > 18) pl.facing = pl.vx > 0 ? 1 : -1;
 
+    // Salirse por el borde de la plataforma: empieza la caída (con un poco
+    // de margen en los pies y coyote time para que no sea injusto).
+    if (pl.onGround && pl.groundPlatform) {
+      const g = pl.groundPlatform;
+      const feetOn = pl.x + this.hitHalf * 0.55 > g.x + 2 && pl.x - this.hitHalf * 0.55 < g.x + g.w - 2;
+      if (!feetOn || g.broken) {
+        pl.onGround = false;
+        pl.groundPlatform = null;
+        pl.vy = 0;
+        pl.coyote = Math.max(pl.coyote, P.coyoteTime);
+      }
+    }
+
     // Integración vertical + aterrizaje
     if (!pl.onGround) {
       const prevY = pl.y;
@@ -1046,9 +1059,13 @@ export class ClimbPhase {
       ctx.fillRect(x - w * 0.25, sy - 90, w * 1.5, 130);
     }
 
-    // Sombra
-    ctx.fillStyle = 'rgba(81,54,95,.14)';
-    roundRect(ctx, x + 4, sy + 8, w - 8, 23, 12);
+    // Sombra de contacto: separa la plataforma del fondo pastel
+    ctx.fillStyle = 'rgba(81,54,95,.22)';
+    ctx.beginPath();
+    ctx.ellipse(x + w / 2, sy + 29, w * 0.46, 7, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(81,54,95,.13)';
+    roundRect(ctx, x + 4, sy + 9, w - 8, 23, 12);
     ctx.fill();
 
     // Cuerpo
@@ -1406,11 +1423,26 @@ export class ClimbPhase {
       sy -= hop;
     }
 
-    // Sombra
+    // Sombra proyectada sobre la plataforma de abajo: ayuda a intuir
+    // dónde vas a caer cuando estás en el aire.
+    let shadowY = pl.y;
+    let shadowScale = 1;
+    if (!pl.onGround) {
+      let best = null;
+      for (const p of this.platforms) {
+        if (p.broken || p.y < pl.y - 2) continue;
+        if (pl.x + this.hitHalf <= p.x || pl.x - this.hitHalf >= p.x + p.w) continue;
+        if (!best || p.y < best.y) best = p;
+      }
+      if (best) {
+        shadowY = best.y;
+        shadowScale = clamp(1 - (best.y - pl.y) / 420, 0.45, 1);
+      }
+    }
     ctx.save();
-    ctx.fillStyle = 'rgba(81,54,95,.17)';
+    ctx.fillStyle = `rgba(81,54,95,${(0.2 * shadowScale).toFixed(3)})`;
     ctx.beginPath();
-    ctx.ellipse(sx, pl.y - this.cameraY + 4, cw * 0.3, 5.5, 0, 0, TAU);
+    ctx.ellipse(sx, shadowY - this.cameraY + 4, cw * 0.3 * shadowScale, 5.5 * shadowScale, 0, 0, TAU);
     ctx.fill();
     ctx.restore();
 

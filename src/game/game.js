@@ -313,12 +313,12 @@ export class Game {
             <div class="hud-bar-label"><span>Altura de la cima</span><strong id="hudProgressText">0%</strong></div>
             <div class="hud-bar"><span id="hudProgressFill" class="hud-bar-fill"></span></div>
           </div>
-          <button class="hud-pause" type="button" data-hud-action="pause" aria-label="Pausar juego" title="Pausa (Esc)">${icon('pause')}</button>
+          <button class="hud-pause" type="button" data-hud-action="pause" aria-label="Pausar juego" title="Pausa (Esc)">${icon('pause')}<span>Pausa</span></button>
         </div>
         <div class="hud-card hud-energy" id="hudEnergy">
           <div class="energy-head">
             <span class="energy-ico">${icon('bolt')}</span>
-            <span class="energy-label">Energía</span>
+            <span class="energy-label">Energía</span><span class="energy-warn">¡Busca una fresa! 🍓</span>
             <strong id="hudEnergyText">100</strong>
           </div>
           <div class="energy-track"><span id="hudEnergyFill" class="energy-fill"></span><span class="energy-glint"></span></div>
@@ -344,7 +344,7 @@ export class Game {
             <div class="hud-bar-label"><span id="hudDistText">0 / ${totalM} m</span><strong id="hudProgressText">0%</strong></div>
             <div class="hud-bar hud-bar-flag"><span id="hudProgressFill" class="hud-bar-fill"></span><i class="hud-flag-dot">${icon('flag')}</i></div>
           </div>
-          <button class="hud-pause" type="button" data-hud-action="pause" aria-label="Pausar juego" title="Pausa (Esc)">${icon('pause')}</button>
+          <button class="hud-pause" type="button" data-hud-action="pause" aria-label="Pausar juego" title="Pausa (Esc)">${icon('pause')}<span>Pausa</span></button>
         </div>
         <div class="hud-card hud-descent-stats">
           <div class="hud-mini hud-coins-big">${icon('coin')}<strong id="hudRunCoins">0</strong><span>monedas</span></div>
@@ -424,6 +424,7 @@ export class Game {
   }
 
   _showHint(text, seconds = 6, touchText = null) {
+    this.lastHint = { text, touchText };
     if (this.hintTimer) clearTimeout(this.hintTimer);
     const msg = this.coarsePointer && touchText ? touchText : text;
     this.hintEl.innerHTML = `<span class="hint-ico">${icon('sparkles')}</span><span>${escapeHtml(msg)}</span>`;
@@ -450,6 +451,13 @@ export class Game {
     }
     this.overlayEl.className = `game-overlay is-open ${cls}`.trim();
     this.overlayEl.innerHTML = html;
+    // Foco al botón principal para poder jugar con teclado sin cazar el ratón.
+    const primary = this.overlayEl.querySelector('.btn-primary:not([disabled]), .mystery-box:not([disabled])');
+    if (primary) {
+      setTimeout(() => {
+        if (primary.isConnected) primary.focus({ preventScroll: true });
+      }, 380);
+    }
   }
 
   _clearOverlay() {
@@ -512,6 +520,7 @@ export class Game {
             .join('')}
         </div>
         <p class="summit-foot">${icon('sparkles')} Cada caja guarda un vehículo de descenso con su rareza y estadísticas propias.</p>
+        <button type="button" class="btn btn-ghost btn-sm summit-exit" data-g-action="exit-map">${icon('mountain')} Salir a las montañas</button>
         <div id="summitReveal" class="summit-reveal"></div>
       </div>`,
       'summit-overlay'
@@ -749,13 +758,24 @@ export class Game {
       this.audio.play('pause');
       const biome = this.biome;
       const phaseName = this.pausedFrom === 'climb' ? 'Escalada' : 'Descenso';
+      const controlsLine =
+        this.pausedFrom === 'climb'
+          ? this.coarsePointer
+            ? 'Joystick ← → para moverte · empújalo ↑ para saltar'
+            : '← → para moverte · ESPACIO para saltar'
+          : this.coarsePointer
+            ? 'Joystick ← → cambia de carril · ↑ salta · ↓ se desliza'
+            : '← → cambia de carril · ESPACIO salta · ↓ se desliza';
+      const muted = this.store.state.muted;
       this._setOverlay(
         `<div class="pause-card">
           <span class="kicker">${icon('pause')} Un descansito</span>
           <h2>Juego en pausa</h2>
           <p>${escapeHtml(biome.shortName)} · ${phaseName}. Tu aventura te está esperando.</p>
+          <p class="pause-controls">${icon('move')} ${controlsLine}</p>
           <div class="overlay-actions">
             <button type="button" class="btn btn-primary btn-xl" data-g-action="resume">${icon('play')} Reanudar</button>
+            <button type="button" class="btn btn-soft" data-g-action="toggle-sound" aria-pressed="${muted}">${icon(muted ? 'mute' : 'sound')} <span>${muted ? 'Activar sonido' : 'Silenciar sonido'}</span></button>
             <button type="button" class="btn btn-soft" data-g-action="restart-run">${icon('refresh')} Reiniciar aventura</button>
             <button type="button" class="btn btn-ghost" data-g-action="exit-map">${icon('mountain')} Salir a las montañas</button>
             <button type="button" class="btn btn-ghost" data-g-action="exit-home">${icon('home')} Inicio</button>
@@ -783,6 +803,8 @@ export class Game {
     this.input.releaseAll();
     this._syncInput();
     this.audio.play('resume');
+    // Recordatorio breve del objetivo al volver de la pausa.
+    if (this.lastHint) this._showHint(this.lastHint.text, 4, this.lastHint.touchText);
     this.lastTime = performance.now();
   }
 
@@ -838,7 +860,9 @@ export class Game {
             ${
               record.isNewBest
                 ? `<span class="record-pill">${icon('crown')} ¡Nuevo récord en esta montaña!</span>`
-                : `<span class="record-pill is-soft">${icon('trophy')} Puesto #${record.rank} en el ranking local</span>`
+                : record.rank > 0 && record.rank <= 10
+                  ? `<span class="record-pill is-soft">${icon('trophy')} Puesto #${record.rank} en el ranking local</span>`
+                  : `<span class="record-pill is-soft">${icon('heart')} ¡Buena bajada! Sigue así</span>`
             }
             <span class="stars-pill" aria-label="Rareza del objeto">${Array.from({ length: 3 }, (_, i) => `<i class="${i < fullHearts ? 'on' : ''}">★</i>`).join('')}</span>
           </div>
@@ -901,6 +925,15 @@ export class Game {
       case 'resume':
         this._resume();
         break;
+      case 'toggle-sound': {
+        const next = !this.store.state.muted;
+        this.store.setMuted(next);
+        this.audio.setMuted(next);
+        btn.setAttribute('aria-pressed', String(next));
+        btn.innerHTML = `${icon(next ? 'mute' : 'sound')} <span>${next ? 'Activar sonido' : 'Silenciar sonido'}</span>`;
+        if (!next) this.audio.play('berry');
+        break;
+      }
       case 'retry-climb':
       case 'restart-run':
         this._restartRun();

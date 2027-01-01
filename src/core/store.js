@@ -321,8 +321,9 @@ class Store {
       };
       s.ranking.push(entry);
       s.ranking.sort((a, b) => b.score - a.score);
-      s.ranking = s.ranking.slice(0, 10);
+      // Puesto real aunque la partida quede fuera del top 10 guardado.
       result.rank = s.ranking.findIndex((r) => r.id === runId) + 1;
+      s.ranking = s.ranking.slice(0, 10);
       s.lastRunId = runId;
     });
 

@@ -1036,7 +1036,7 @@
 
 .friends-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr));
   gap: 20px;
 }
 
@@ -1348,7 +1348,7 @@
 
 .album-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
   gap: 18px;
 }
 
@@ -1556,7 +1556,7 @@
 
 .objects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(245px, 100%), 1fr));
   gap: 18px;
   align-items: stretch;
 }
@@ -2724,4 +2724,36 @@
   .sheet-avatar {
     animation: none !important;
   }
+}
+
+/* Fila de controles en el inicio: se entiende antes de jugar */
+.controls-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 2px dashed rgba(217, 61, 120, 0.22);
+}
+
+.control-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 240px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #fff3f9 100%);
+  border: 2px solid #ffd9ea;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.control-chip .icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--pink-deep);
 }
