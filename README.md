@@ -28,6 +28,7 @@
 - **Audio:** efectos sintetizados con Web Audio API (salto, monedas, combo, pirueta, choque, turbo, caja misteriosa, fanfarria, récord…) y botón de silenciar persistente.
 - **Responsive:** teclado en escritorio y **joystick virtual** táctil/ratón; layout adaptado a móvil, tablet y escritorio, con `safe-area` para iOS y el joystick elevado por encima de la barra del sistema.
 - **Game feel:** partículas, confeti, sacudida de pantalla, textos flotantes, aros de energía, estelas y transiciones suaves.
+- **Ayudas para jugar sin frustrarse:** controles explicados en el inicio y al empezar cada fase, aviso «¡Busca una fresa!» cuando la energía está baja, sombra proyectada sobre la plataforma de abajo para intuir la caída, buffer de acciones en el descenso (si pulsas un pelín antes de aterrizar, la orden no se pierde) y pausa con recordatorio de controles y botón de sonido.
 
 ---
 
@@ -81,7 +82,7 @@ El control principal en móvil y tablet es **un único joystick** situado abajo 
 
 ### Fase 1 · Escalada
 
-- Muévete sobre cada plataforma y salta. El personaje salta **siempre a altura completa** (sin pulsación variable), con *coyote time* y *buffer de salto* para que sea cómodo.
+- Muévete sobre cada plataforma y salta. Si te sales por el borde, caes (con un poco de margen y *coyote time*). El personaje salta **siempre a altura completa** (sin pulsación variable), con *coyote time* y *buffer de salto* para que sea cómodo.
 - La energía baja poco a poco. **Fresas: +18**, **corazones: +28**. Caer fuera de pantalla cuesta **−9** y te devuelve a la última plataforma segura.
 - **Nubes blancas (crumble):** se rompen 0,5 s después de pisarlas y reaparecen a los 2,8 s.
 - **Hielo:** menos aceleración/frenada; puedes patinar.
